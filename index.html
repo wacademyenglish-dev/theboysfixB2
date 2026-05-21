@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: Never Meet Your Heroes</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;600;800;900&family=Montserrat:wght@300;400;700;900&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vought: {
+                            blue: '#0a3a6a',
+                            gold: '#d4af37',
+                            light: '#f0f4f8',
+                            panel: '#ffffff',
+                            text: '#1e293b'
+                        },
+                        boys: {
+                            bg: '#0a0a0a',
+                            panel: 'rgba(20, 20, 20, 0.9)',
+                            red: '#dc2626',
+                            green: '#16a34a',
+                            text: '#e2e8f0'
+                        }
+                    },
+                    fontFamily: {
+                        corp: ['Montserrat', 'sans-serif'],
+                        tech: ['Jura', 'sans-serif'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           WOLFLIX ENGINE 4.0 - VOUGHT OS vs UNDERGROUND
+           ================================================================== */
+        
+        :root {
+            /* VOUGHT OS (Corporate Mode) */
+            --bg-top: #f8fafc;
+            --bg-bot: #e2e8f0;
+            --panel-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #0a3a6a; /* Vought Blue */
+            --accent-glow: rgba(10, 58, 106, 0.2);
+            --secondary: #d4af37; /* Vought Gold */
+            --border-color: #cbd5e1;
+            --btn-text: #ffffff;
+            --font-head: 'Montserrat', sans-serif;
+            --btn-radius: 999px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        body.theme-underground {
+            /* THE BOYS (Hacked Mode) */
+            --bg-top: #000000;
+            --bg-bot: #0a0a0a;
+            --panel-bg: rgba(20, 20, 20, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #dc2626; /* Blood Red */
+            --accent-glow: rgba(220, 38, 38, 0.5);
+            --secondary: #16a34a; /* Toxic Green */
+            --border-color: #3f3f46;
+            --btn-text: #ffffff;
+            --font-head: 'Jura', sans-serif;
+            --btn-radius: 4px;
+            --shadow: 0 0 20px rgba(220, 38, 38, 0.2);
+        }
+
+        body {
+            background-image: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+            color: var(--text-main);
+            font-family: var(--font-head);
+            transition: all 0.5s ease-in-out;
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* --- Scroll & Fullscreen Fixes --- */
+        .slide {
+            display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; padding: 1.5rem; position: relative; z-index: 10;
+        }
+        .slide.active { display: flex; animation: cinematicFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .slide.active::before, .slide.active::after { content: ''; margin: auto; }
+        
+        .page-content {
+            margin: 0 auto; width: 100%; max-width: 1000px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; flex-shrink: 0; padding: 2rem 0;
+        }
+
+        @keyframes cinematicFade {
+            from { opacity: 0; transform: scale(0.98); filter: blur(3px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        /* --- Panels --- */
+        .theme-panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            border-radius: 1rem; transition: all 0.4s ease;
+        }
+        body.theme-underground .theme-panel { border-radius: 0.25rem; border-left: 4px solid var(--accent); }
+        
+        .interactive-card { cursor: pointer; transition: all 0.3s; }
+        .interactive-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 25px var(--accent-glow); }
+        .reveal-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.5s ease; }
+        .interactive-card.open .reveal-content { max-height: 500px; opacity: 1; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); }
+
+        /* Typography */
+        h1, h2, h3 { font-family: var(--font-head); }
+        .font-theme { font-family: var(--font-head); }
+
+        /* --- Buttons --- */
+        .theme-btn {
+            background-color: var(--accent); color: var(--btn-text);
+            font-family: var(--font-head); font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+            border-radius: var(--btn-radius); transition: all 0.3s;
+            box-shadow: var(--shadow); border: 2px solid transparent; cursor: pointer;
+        }
+        .theme-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px var(--accent-glow); filter: brightness(1.1); }
+        body.theme-underground .theme-btn { background: transparent; border-color: var(--accent); color: var(--accent); }
+        body.theme-underground .theme-btn:hover { background: var(--accent); color: var(--btn-text); }
+
+        /* --- Match Game Logic --- */
+        .match-btn {
+            width: 100%; padding: 1rem; text-align: left; border: 2px solid var(--border-color); 
+            border-radius: 0.5rem; background: var(--panel-bg); cursor: pointer; transition: all 0.2s;
+            font-family: var(--font-base); font-weight: 700; color: var(--text-main);
+        }
+        .match-btn:hover:not(.matched) { border-color: var(--accent); }
+        .match-btn.selected { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); transform: scale(1.02); }
+        .match-btn.matched { border-color: #10b981; background: rgba(16, 185, 129, 0.1); color: #10b981; pointer-events: none; }
+        
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); border-color: red; }
+            50% { transform: translateX(5px); border-color: red; }
+            75% { transform: translateX(-5px); border-color: red; }
+        }
+        .error-shake { animation: shakeError 0.4s ease; }
+
+        /* --- THE HACK TRANSITION --- */
+        #hack-layer {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: none; opacity: 1; pointer-events: none;
+        }
+        #matrix-code {
+            position: absolute; inset: 0; opacity: 0.8; color: #16a34a; font-family: monospace; font-size: 1.5rem; overflow: hidden; white-space: pre-wrap; line-height: 1; padding: 2rem;
+        }
+        .hack-active { display: block !important; animation: glitchAnim 3.5s forwards; }
+        @keyframes glitchAnim {
+            0% { opacity: 0; }
+            5% { opacity: 1; filter: invert(1); } 
+            10% { opacity: 1; filter: invert(0) hue-rotate(90deg); }
+            50% { opacity: 1; filter: none; } 
+            100% { opacity: 0; } 
+        }
+
+        /* --- Praise System --- */
+        @keyframes toastUp {
+            0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; }
+            10% { transform: translate(-50%, 0) scale(1.1); opacity: 1; }
+            15% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            90% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; }
+        }
+        .toast-anim { animation: toastUp 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* --- Clickable Script & Homelander Cape Modal --- */
+        .clickable-word {
+            display: inline-block; cursor: pointer; font-weight: 800; color: var(--secondary);
+            border-bottom: 2px dashed var(--secondary); transition: all 0.2s; padding: 0 4px; border-radius: 4px;
+        }
+        .clickable-word:hover { background: var(--secondary); color: var(--bg-bot); }
+        
+        #dict-modal {
+            position: fixed; inset: 0; z-index: 10000; display: none;
+            align-items: center; justify-content: center; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+        }
+        .homelander-cape-bg {
+            background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+            position: relative; overflow: hidden; border: 4px solid #d4af37;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8), 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .homelander-cape-bg::before {
+            content: '★ ★ ★ ★ ★'; position: absolute; top: 10%; left: 0; width: 100%; text-align: center;
+            color: rgba(212, 175, 55, 0.15); font-size: 3rem; letter-spacing: 1rem; font-family: Arial;
+        }
+        .homelander-cape-bg::after {
+            content: ''; position: absolute; inset: 0;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.05) 10px, rgba(0,0,0,0.05) 20px);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden selection:bg-[var(--accent)] selection:text-[var(--btn-text)]">
+
+    <!-- THE HACK TRANSITION LAYER -->
+    <div id="hack-layer">
+        <div id="matrix-code">SYSTEM OVERRIDE INITIATED...<br>BYPASSING VOUGHT FIREWALL...<br>ACCESS GRANTED.<br><br>WAKE UP.</div>
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-green-500 font-tech">
+            <span class="text-6xl mb-4 font-black">THE TRUTH</span>
+            <span class="text-2xl mt-2 tracking-widest bg-black px-4 py-1">"NEVER MEET YOUR HEROES"</span>
+        </div>
+    </div>
+
+    <!-- DICTIONARY MODAL (Homelander Cape) -->
+    <div id="dict-modal">
+        <div class="homelander-cape-bg rounded-xl max-w-lg w-full m-4 p-8 relative z-10 text-white flex flex-col">
+            <button onclick="closeDict()" class="absolute top-4 right-4 text-white/50 hover:text-white font-black text-2xl z-20">✕</button>
+            <div class="relative z-10 text-center">
+                <h3 id="dict-word" class="font-corp font-black text-4xl mb-2 text-[#d4af37] uppercase tracking-wider drop-shadow-md">Word</h3>
+                <p id="dict-phonetic" class="text-gray-300 italic mb-6">/wɜːrd/</p>
+                <div class="bg-black/50 p-6 rounded border border-[#d4af37]/30 text-left">
+                    <p id="dict-def" class="text-lg font-medium leading-relaxed">Definition goes here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRAISE TOAST -->
+    <div id="praise-popup" class="fixed top-[15%] left-1/2 hidden z-[10000] pointer-events-none transform -translate-x-1/2">
+        <div class="theme-panel px-8 py-4 flex items-center gap-4">
+            <span id="praise-icon" class="text-3xl">🦅</span>
+            <span id="praise-text" class="text-[var(--accent)] font-black text-xl md:text-2xl uppercase tracking-widest font-theme"></span>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="h-16 shrink-0 bg-[var(--panel-bg)]/80 backdrop-blur-xl border-b border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 shadow-sm relative transition-all duration-500">
+        <div class="flex items-center gap-3 md:gap-4">
+            <img id="header-logo-vought" src="https://static.wikia.nocookie.net/logopedia/images/0/07/VoughtIntl_Chrome.svg/revision/latest?cb=20230104112022" alt="V" class="h-8 filter drop-shadow-sm transition-opacity">
+            <span class="text-2xl hidden" id="header-logo-boys">🖕</span>
+            <h1 class="font-theme font-black tracking-widest text-lg uppercase hidden md:block" id="header-title">PR Training Module</h1>
+            <span class="bg-[var(--accent-glow)] text-[var(--accent)] font-bold text-[10px] md:text-xs px-3 py-1 rounded-full tracking-widest uppercase">CEFR: B2</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-5">
+            <div class="flex items-center gap-2 border border-[var(--border-color)] rounded-full px-3 py-1 shadow-sm hidden md:flex">
+                <span class="text-[10px] text-[var(--text-muted)] font-bold mr-1 uppercase tracking-widest">Feedback:</span>
+                <button onclick="triggerPraise('PR APPROVED!', '📈')" class="text-lg hover:scale-125 transition-transform" title="Approved">📈</button>
+                <button onclick="triggerPraise('TRUTH BOMBED!', '💣')" class="text-lg hover:scale-125 transition-transform" title="Truth">💣</button>
+                <button onclick="triggerPraise('DIABOLICAL!', '😈')" class="text-lg hover:scale-125 transition-transform" title="Diabolical">😈</button>
+            </div>
+            <button onclick="toggleFullscreen()" class="font-bold text-[10px] md:text-xs uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--accent)]">[ Fullscreen ]</button>
+        </div>
+    </header>
+
+    <!-- MAIN AREA -->
+    <main class="flex-1 overflow-y-auto w-full relative z-10 scroll-smooth">
+        <div class="w-full h-full relative" id="slides-container">
+            
+            <!-- ============================================== -->
+            <!-- ACT I: THE GOLDEN AGE                          -->
+            <!-- ============================================== -->
+
+            <!-- PÁGINA 1: CINEMATIC COVER (NEW) -->
+            <section class="slide active p-0 relative overflow-hidden bg-black">
+                <img src="https://image.tmdb.org/t/p/original/lqNJp9aKcySNhrSNH4up0CBHhNK.jpg" class="absolute inset-0 w-full h-full object-cover opacity-50" alt="The Boys Cover">
+                <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-t from-black via-transparent to-black/60 text-center">
+                    <span class="text-xs font-bold tracking-[0.2em] uppercase text-gray-300 mb-6 border border-gray-500 px-4 py-2 rounded-full font-theme bg-black/50 backdrop-blur-sm shadow-xl">WOLFLIX Masterclass</span>
+                    <h1 class="text-7xl md:text-9xl font-black uppercase tracking-tighter mb-4 text-white font-theme drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] leading-none">THE BOYS</h1>
+                    <h2 class="text-xl md:text-3xl font-bold text-gray-400 mb-12 uppercase tracking-widest font-theme">Corporate Induction</h2>
+                    <button onclick="nextSlide()" class="theme-btn px-10 py-4 text-xl shadow-[0_0_40px_var(--accent-glow)]">Start Module</button>
+                </div>
+            </section>
+
+            <!-- PÁGINA 2: MODULE TITLE -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <span class="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-[var(--secondary)] mb-4 border border-[var(--secondary)] px-4 py-1.5 rounded-full font-theme bg-[var(--panel-bg)] shadow-sm">Module 01</span>
+                    <h1 class="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-4 text-[var(--accent)] font-theme drop-shadow-sm">Never Meet Your Heroes</h1>
+                    <h2 class="text-xl md:text-2xl font-bold text-[var(--text-muted)] mb-10 uppercase tracking-widest font-theme">Public Relations Training</h2>
+                    
+                    <div class="theme-panel p-8 max-w-3xl border-t-4 border-t-[var(--secondary)] mx-auto w-full text-center relative overflow-hidden group">
+                        <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2020/08/The-Boys-Homelander-Poster-Header.png" class="w-full h-64 object-cover object-top rounded-lg mb-6 shadow-md transition-transform duration-700 group-hover:scale-105" alt="Homelander">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[var(--panel-bg)] via-transparent to-transparent opacity-80"></div>
+                        <p class="relative z-10 text-xl font-medium text-[var(--text-main)] italic leading-relaxed px-4">
+                            "Real heroes don't wear capes. Oh wait, yes they do. And they work for us."
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 3: BRIEFING & THE SEVEN -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Directive 01</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-10 text-[var(--accent)]">Welcome to the Team</h1>
+                    
+                    <div class="theme-panel p-10 max-w-5xl w-full text-lg leading-relaxed text-left mx-auto flex flex-col md:flex-row gap-8 items-center">
+                        <div class="flex-1">
+                            <p class="mb-6 font-bold text-2xl border-b border-[var(--border-color)] pb-4">This is a B2 (Upper-Intermediate) Masterclass.</p>
+                            <p class="mb-8 text-[var(--text-muted)]">Today we explore the business of saving lives. We will discuss corporate ethics, public relations, and the hypothetical scenarios of managing demigods.</p>
+                            
+                            <div class="bg-[var(--bg-top)] p-6 rounded-xl border border-[var(--border-color)]">
+                                <h3 class="font-black font-theme uppercase text-sm mb-4 text-[var(--accent)] tracking-widest">Linguistic Targets:</h3>
+                                <ul class="list-none pl-2 space-y-3 font-medium text-[var(--text-main)] text-sm">
+                                    <li class="flex items-center gap-3"><span class="text-xl">🤔</span> <strong>Conditionals (2nd & 3rd):</strong> Hypothetical situations and regrets.</li>
+                                    <li class="flex items-center gap-3"><span class="text-xl">👔</span> <strong>Corporate Jargon:</strong> Vocabulary for covering up mistakes.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <img src="https://images.thedirect.com/media/article_full/the-boys-supes.jpg" alt="The Seven" class="w-full rounded-xl shadow-lg border-2 border-[var(--secondary)]">
+                            <p class="text-center text-xs font-bold text-[var(--text-muted)] mt-2 uppercase tracking-widest">Our greatest assets.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 4: WARM UP -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Warm-Up</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-10 text-[var(--accent)]">The Idol</h1>
+                    
+                    <div class="theme-panel p-12 max-w-4xl w-full text-center mx-auto hover:border-[var(--secondary)] transition-colors">
+                        <span class="text-7xl mb-8 block">🦸‍♂️</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed">
+                            "Who was your favorite classic superhero growing up? What made them perfect in your eyes?"
+                        </p>
+                        <div class="bg-[var(--bg-top)] border border-[var(--border-color)] border-l-4 border-l-[var(--secondary)] rounded-lg p-6 mx-auto max-w-2xl text-left mb-6">
+                            <p class="font-bold text-[var(--accent)] font-theme text-sm mb-1 tracking-widest uppercase">🗣️ Prompt:</p>
+                            <p class="italic text-lg text-[var(--text-muted)]">"I always looked up to... because they represented..."</p>
+                        </div>
+                        
+                        <!-- NEW FOLLOW UP FOR B2 -->
+                        <div class="bg-blue-50 border border-blue-200 border-l-4 border-l-blue-500 rounded-lg p-6 mx-auto max-w-2xl text-left">
+                            <p class="font-bold text-blue-600 font-theme text-sm mb-1 tracking-widest uppercase">🗣️ Follow-up (Deep Dive):</p>
+                            <p class="font-medium text-blue-900">Do you think people today still look for "saviors" in real life, such as politicians or celebrities? Why?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 5: REALITY CHECK -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Deep Discussion</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-10 text-[var(--accent)]">The Reality Check</h1>
+                    
+                    <div class="theme-panel p-12 max-w-4xl w-full text-center mx-auto border-t-4 border-[var(--accent)]">
+                        <span class="text-7xl mb-8 block">🏢💥</span>
+                        <p class="text-2xl font-bold mb-8 leading-relaxed">
+                            "In movies, heroes throw villains through buildings. In real life, who pays for the destroyed building? Who goes to jail for the people inside?"
+                        </p>
+                        <div class="bg-[var(--bg-top)] border border-[var(--border-color)] rounded-lg p-6 mx-auto max-w-xl text-left mb-6">
+                            <p class="italic text-lg text-[var(--text-muted)] font-medium">"If superheroes were real, the legal system would have to..."</p>
+                        </div>
+                        
+                        <!-- NEW FOLLOW UP FOR B2 -->
+                        <div class="bg-blue-50 border border-blue-200 border-l-4 border-l-blue-500 rounded-lg p-6 mx-auto max-w-xl text-left">
+                            <p class="font-bold text-blue-600 font-theme text-sm mb-1 tracking-widest uppercase">🗣️ Follow-up (Deep Dive):</p>
+                            <p class="font-medium text-blue-900">Who should be responsible for regulating super-powered individuals? The government, or the private companies that manage them?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT II: HEROES VS PRODUCTS (Pages 6-10)        -->
+            <!-- ============================================== -->
+
+            <!-- PÁGINA 6: ACTIVE LEXICON (MATCHING GAME) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Active Vocabulary</h2>
+                    <h1 class="text-4xl md:text-5xl font-black font-theme uppercase tracking-tighter mb-4 text-[var(--accent)]">PR Lexicon Matrix</h1>
+                    <p class="text-lg text-[var(--text-muted)] mb-8 font-medium">Match the corporate jargon with its true meaning. Select a word, then select its definition.</p>
+
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto items-stretch">
+                        <!-- Words -->
+                        <div class="flex-1 space-y-4" id="lex-words">
+                            <button class="match-btn word-btn" data-match="1" onclick="handleMatchSelect(this, 'word')">Endorsement</button>
+                            <button class="match-btn word-btn" data-match="2" onclick="handleMatchSelect(this, 'word')">Facade</button>
+                            <button class="match-btn word-btn" data-match="3" onclick="handleMatchSelect(this, 'word')">Collateral Damage</button>
+                            <button class="match-btn word-btn" data-match="4" onclick="handleMatchSelect(this, 'word')">Cover Up</button>
+                        </div>
+                        <!-- Definitions (Mixed) -->
+                        <div class="flex-1 space-y-4" id="lex-defs">
+                            <button class="match-btn def-btn text-sm" data-match="3" onclick="handleMatchSelect(this, 'def')">Unintended deaths or destruction of property during an operation.</button>
+                            <button class="match-btn def-btn text-sm" data-match="1" onclick="handleMatchSelect(this, 'def')">Public approval or support for a product, usually paid (sponsorship).</button>
+                            <button class="match-btn def-btn text-sm" data-match="4" onclick="handleMatchSelect(this, 'def')">(Phrasal Verb) To hide a mistake, crime, or scandal from the public.</button>
+                            <button class="match-btn def-btn text-sm" data-match="2" onclick="handleMatchSelect(this, 'def')">A deceptive outward appearance; a fake image of perfection.</button>
+                        </div>
+                    </div>
+                    
+                    <div id="lex-success" class="hidden mt-8 text-green-600 font-bold font-theme uppercase tracking-widest text-xl animate-pulse">
+                        > All terms decrypted successfully.
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 7: LEXICON FOLLOW-UP -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Vocabulary Applied</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-8 text-[var(--accent)]">Speak Like a PR Agent</h1>
+                    
+                    <div class="theme-panel p-10 max-w-4xl w-full text-left mx-auto space-y-8">
+                        <p class="text-xl font-bold border-b border-[var(--border-color)] pb-4">Use the vocabulary we just learned to discuss these real-world parallels:</p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                            <p class="font-bold text-[var(--accent)] text-lg mb-2">1. The <span class="uppercase font-black">Facade</span></p>
+                            <p class="text-[var(--text-muted)] font-medium italic mb-4">"Social media is often described as a facade."</p>
+                            <p class="font-bold text-sm text-[var(--secondary)] uppercase font-theme mb-1">🗣️ Discussion:</p>
+                            <p class="text-[var(--text-main)] font-medium">Do you think it's possible to be famous today without maintaining a fake facade? Why?</p>
+                        </div>
+
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                            <p class="font-bold text-red-600 text-lg mb-2">2. The <span class="uppercase font-black">Cover Up</span></p>
+                            <p class="text-[var(--text-muted)] font-medium italic mb-4">"Corporations often try to cover up their environmental mistakes."</p>
+                            <p class="font-bold text-sm text-[var(--secondary)] uppercase font-theme mb-1">🗣️ Discussion:</p>
+                            <p class="text-[var(--text-main)] font-medium">Can you think of a famous historical event or scandal that started as a cover-up?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 8: DC VS VOUGHT 1 -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Case Study</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-8 text-[var(--accent)]">The Boy Scout</h1>
+                    
+                    <div class="theme-panel p-10 max-w-4xl mx-auto w-full text-center flex flex-col md:flex-row items-center gap-8 justify-between mb-8">
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-black mb-2 text-blue-600">SUPERMAN</h3>
+                            <p class="font-bold text-gray-500 mb-4 uppercase text-sm tracking-widest">The Ideal</p>
+                            <ul class="text-left list-disc pl-5 space-y-2 font-medium">
+                                <li>Raised with strong moral values by human parents.</li>
+                                <li>Hides his identity to protect others.</li>
+                                <li>Sees humanity as equals.</li>
+                            </ul>
+                        </div>
+                        <div class="text-4xl font-black text-gray-300">VS</div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-black mb-2 text-red-600">HOMELANDER</h3>
+                            <p class="font-bold text-gray-500 mb-4 uppercase text-sm tracking-widest">The Product</p>
+                            <ul class="text-left list-disc pl-5 space-y-2 font-medium">
+                                <li>Raised in a corporate lab without love.</li>
+                                <li>Obsessed with polls, ratings, and endorsements.</li>
+                                <li>Sees humanity as inferior toys.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- NEW FOLLOW UP FOR B2 -->
+                    <div class="bg-blue-50 border border-blue-200 border-l-4 border-l-blue-500 rounded-lg p-6 mx-auto max-w-4xl text-left w-full shadow-sm">
+                        <p class="font-bold text-blue-600 font-theme text-sm mb-1 tracking-widest uppercase">🗣️ Follow-up (Deep Dive):</p>
+                        <p class="font-medium text-blue-900">Why do you think modern audiences are so fascinated by flawed, dark heroes (like Homelander) instead of perfectly good ones (like Superman)?</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 9: PR MINIGAME -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-8 text-[var(--accent)]">Spin The Story</h1>
+                    <p class="text-lg text-[var(--text-muted)] mb-8 font-medium">You are Vought's PR Manager. Choose the best corporate response. Click to reveal.</p>
+
+                    <div class="space-y-6 max-w-4xl mx-auto w-full mb-8">
+                        <div class="theme-panel p-6 interactive-card flex flex-col md:flex-row items-center justify-between text-left" onclick="this.classList.toggle('open')">
+                            <div class="w-full">
+                                <p class="text-sm font-bold text-red-500 uppercase tracking-widest mb-2">Crisis: A hero accidentally destroyed a bridge.</p>
+                                <p class="text-lg font-medium">"How do we handle the press?"</p>
+                            </div>
+                            <div class="reveal-content mt-4 md:mt-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-[var(--border-color)] md:pl-6 text-[var(--accent)] font-theme font-black text-xl w-full md:w-1/2 text-center">
+                                "Blame a supervillain and launch a charity campaign to rebuild it."
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[var(--bg-top)] border border-[var(--border-color)] rounded-lg p-6 mx-auto max-w-4xl text-left w-full shadow-sm">
+                        <p class="font-bold text-[var(--accent)] font-theme text-sm mb-1 tracking-widest uppercase">🗣️ Follow-up (Deep Dive):</p>
+                        <p class="font-medium text-[var(--text-main)]">"Spinning a story" means twisting the truth to make a company look good. Have you ever seen a real company or politician do this successfully?</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT III: THE HACK (Pages 11-15)                -->
+            <!-- ============================================== -->
+
+            <!-- PÁGINA 10: GRAMMAR I (Second Conditional) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Grammar Focus</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-8 text-[var(--accent)]">Second Conditional</h1>
+                    
+                    <div class="theme-panel p-10 max-w-4xl w-full text-left mx-auto border-l-4 border-l-[var(--accent)]">
+                        <p class="text-xl font-bold mb-6">Talking about hypothetical, unreal situations in the present/future.</p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg mb-6 text-center text-lg font-bold border border-[var(--border-color)]">
+                            [ IF + <span class="text-red-500">PAST SIMPLE</span> ] , [ <span class="text-blue-500">WOULD</span> + VERB ]
+                        </div>
+
+                        <ul class="space-y-4 text-lg">
+                            <li>"If superheroes <span class="text-red-500 font-bold">were</span> real, they <span class="text-blue-500 font-bold">would be</span> celebrities."</li>
+                            <li>"If I <span class="text-red-500 font-bold">had</span> superpowers, I <span class="text-blue-500 font-bold">wouldn't work</span> in an office."</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 11: SPEAKING CHALLENGE -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-bold font-theme tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Speaking Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-black font-theme uppercase tracking-tighter mb-8 text-[var(--accent)]">The Hypothetical</h1>
+                    
+                    <div class="theme-panel p-12 max-w-4xl w-full text-center mx-auto">
+                        <p class="text-2xl font-bold mb-8 leading-relaxed">
+                            "If you woke up tomorrow with the ability to become invisible, what is the first thing you would do?"
+                        </p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded text-left border border-[var(--border-color)] max-w-2xl mx-auto mb-6">
+                            <p class="font-bold text-[var(--accent)] font-theme text-sm mb-2 tracking-widest uppercase">🗣️ Prompt:</p>
+                            <p class="italic text-lg font-medium">"If I <span class="text-red-500">could</span> turn invisible, I <span class="text-blue-500">would...</span> because..."</p>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-200 border-l-4 border-l-blue-500 rounded-lg p-6 mx-auto max-w-2xl text-left">
+                            <p class="font-bold text-blue-600 font-theme text-sm mb-1 tracking-widest uppercase">🗣️ Follow-up (Deep Dive):</p>
+                            <p class="font-medium text-blue-900">If you could have any power, but it meant you could never have a normal life or family again, would you take it?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 12: THE HACK BUTTON (MECHANIC) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                        <h2 class="font-theme font-bold tracking-widest mb-4 uppercase text-sm text-[var(--secondary)]">System Update</h2>
+                        <h1 class="text-5xl md:text-7xl font-theme font-black uppercase tracking-tighter mb-10 text-[var(--text-main)]">Access Vought Database</h1>
+                        
+                        <p class="text-2xl font-medium mb-16 opacity-90 max-w-2xl text-[var(--text-muted)]">
+                            "Please verify your credentials to view the secure corporate trailer."
+                        </p>
+                        
+                        <button onclick="triggerHackEvent()" class="theme-btn px-12 py-6 text-2xl w-full max-w-md shadow-xl bg-[var(--accent)] text-white hover:bg-red-600" id="hack-btn">
+                            VERIFY CREDENTIALS
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- THEME SHIFTS TO UNDERGROUND MODE HERE          -->
+            <!-- ============================================== -->
+
+            <!-- PÁGINA 13: THE REAL WORLD (UNDERGROUND) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <div class="max-w-5xl mx-auto flex flex-col items-center w-full relative">
+                        <span class="text-7xl mb-6 block drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]">🖕</span>
+                        <h2 class="font-theme font-bold tracking-widest mb-3 uppercase text-xs text-green-500">Secure Channel</h2>
+                        <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-8 text-white">The Truth</h1>
+                        
+                        <div class="theme-panel p-8 md:p-10 max-w-4xl text-lg leading-relaxed text-left w-full backdrop-blur-md relative overflow-hidden group">
+                            <!-- Butcher Image now prominent inside the panel -->
+                            <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2020/09/Karl-Urban-as-Billy-Butcher-in-The-Boys.jpg?w=1200&h=675&fit=crop" class="w-full h-48 md:h-72 object-cover object-top rounded-lg mb-8 shadow-md border border-gray-800 opacity-90 grayscale group-hover:grayscale-0 transition-all duration-700" alt="Billy Butcher">
+                            
+                            <p class="mb-6 font-bold text-white border-b border-gray-700 pb-4 text-xl md:text-2xl italic">
+                                "Forget the PR bullshit. Here is what happens when corporatized gods do whatever the hell they want." <br>
+                                <span class="text-green-500 font-tech text-sm tracking-widest uppercase mt-3 block not-italic">- William Butcher</span>
+                            </p>
+                            <p class="mb-3 font-bold text-gray-300">> Watch the leaked footage.</p>
+                            <p class="mb-3 text-gray-300">> Observe the 'collateral damage'.</p>
+                            <p class="font-bold text-red-500">> Who pays the price?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 14: THE SCREENING ROOM -->
+            <section class="slide p-4 md:p-8 h-full">
+                <div class="page-content h-full w-full max-w-6xl mx-auto">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Video Evidence</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-8 text-white text-center">Leaked Trailer</h1>
+                    
+                    <div class="w-full aspect-video rounded-xl overflow-hidden border border-gray-700 bg-black shadow-[0_0_40px_rgba(0,0,0,0.8)] relative shrink-0">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/tcrNsIaQkb4?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT IV: SCRIPT & AFTERMATH                     -->
+            <!-- ============================================== -->
+
+            <!-- PÁGINA 15: SCRIPT ANALYSIS (MECHANIC) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Data Decryption</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-6 text-white text-center">Script Analysis</h1>
+                    <p class="text-sm text-gray-400 mb-8 font-tech uppercase tracking-widest">Click highlighted words to access Vought internal definitions.</p>
+
+                    <div class="theme-panel p-8 md:p-12 max-w-4xl mx-auto w-full text-left font-medium text-lg leading-loose text-gray-300">
+                        "People love simply ask... they <span class="clickable-word" onclick="showDef('Swoop', 'To fly down through the air suddenly. Heroic entry.', '/swuːp/')">swooped</span> out of the sky to save the day. People love that <span class="clickable-word" onclick="showDef('Cozy', 'Giving a feeling of comfort, warmth, and relaxation. The illusion of safety.', '/ˈkoʊzi/')">cozy</span> feeling superheroes give. My deepest <span class="clickable-word" onclick="showDef('Condolences', 'An expression of sympathy, especially on the occasion of a death. Standard PR apology.', '/kənˈdoʊlənsɪz/')">condolences</span> to Robyn's family... she just stepped in the middle of the street... Supes lose hundreds of people each year. It's <span class="clickable-word" onclick="showDef('Collateral Damage', 'Unintentional civilian casualties or destruction of property.', '/kəˈlætərəl ˈdæmɪdʒ/')">collateral damage</span>. It's fucking <span class="clickable-word" onclick="showDef('Diabolical', 'Disgracefully bad or extremely evil. Butcher\'s favorite word.', '/ˌdaɪəˈbɒlɪkəl/')">diabolical</span>, they're all of them... I'm supposed to be this hero <span class="clickable-word" onclick="showDef('Idol', 'A person who is greatly admired or loved. A marketable asset.', '/ˈaɪdəl/')">Idol</span> symbol, but I don't know what the hell I'm doing..."
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 16: COMPREHENSION CHECK -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Observation</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-10 text-white text-center">Comprehension</h1>
+                    
+                    <div class="space-y-6 max-w-4xl mx-auto w-full">
+                        <div class="theme-panel p-8 interactive-card text-left" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white">Q: What happened to Hughie's girlfriend (Robin)?</p>
+                            <div class="reveal-content text-green-400 font-bold text-lg mt-4 border-t border-gray-700 pt-4 font-tech uppercase tracking-widest">
+                                > She was accidentally killed by a speedster running through her.
+                            </div>
+                        </div>
+                        <div class="theme-panel p-8 interactive-card text-left" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white">Q: How does Vought handle civilian deaths?</p>
+                            <div class="reveal-content text-red-400 font-bold text-lg mt-4 border-t border-gray-700 pt-4 font-tech uppercase tracking-widest">
+                                > They offer fake condolences, pay money, and call it 'collateral damage'.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 17: GRAMMAR II (Third Conditional) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Grammar Focus</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-8 text-white text-center">Third Conditional</h1>
+                    
+                    <div class="theme-panel p-10 max-w-4xl w-full text-left mx-auto border-l-4 border-l-red-600">
+                        <p class="text-xl font-bold mb-6">Talking about the PAST. Changing a past action to see a different result (Regrets / Blame).</p>
+                        
+                        <div class="bg-black/50 p-6 rounded-lg mb-6 text-center text-lg font-bold border border-gray-800">
+                            [ IF + <span class="text-red-500">HAD + PAST PARTICIPLE</span> ] , [ <span class="text-blue-400">WOULD HAVE + PAST PARTICIPLE</span> ]
+                        </div>
+
+                        <ul class="space-y-4 text-lg text-gray-300">
+                            <li>"If A-Train <span class="text-red-500 font-bold">had stopped</span>, Robin <span class="text-blue-400 font-bold">would not have died</span>."</li>
+                            <li>"If Vought <span class="text-red-500 font-bold">hadn't covered</span> it up, Hughie <span class="text-blue-400 font-bold">wouldn't have joined</span> The Boys."</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 18: THE LAWYER (MINIGAME) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-8 text-white text-center">The Lawyer</h1>
+                    <p class="text-center text-lg mb-10 text-gray-400 font-bold max-w-2xl mx-auto">Blame the victim. Form the Third Conditional sentence. Click to reveal the Vought defense.</p>
+
+                    <div class="space-y-6 max-w-4xl mx-auto w-full text-xl font-bold mb-8">
+                        <div class="theme-panel p-8 interactive-card text-left border-l-4 border-gray-500" onclick="this.classList.toggle('open')">
+                            <p class="text-white mb-2">If Robin <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> (not step) off the sidewalk, A-Train <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> (not hit) her.</p>
+                            <div class="reveal-content mt-4 pt-4 border-t border-gray-800 text-red-500 font-tech text-xl tracking-widest uppercase">
+                                > hadn't stepped / wouldn't have hit
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900 border border-gray-700 border-l-4 border-l-gray-400 rounded-lg p-6 mx-auto max-w-4xl text-left w-full shadow-sm">
+                        <p class="font-bold text-gray-400 font-theme text-sm mb-1 tracking-widest uppercase">🗣️ Follow-up (Deep Dive):</p>
+                        <p class="font-medium text-gray-200">Have you ever used the Third Conditional to express regret about a choice you made in the past? Give an example.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 19: DEEP DISCUSSION -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Philosophy</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-10 text-white text-center">Absolute Power</h1>
+                    
+                    <div class="theme-panel p-12 max-w-4xl mx-auto w-full text-center">
+                        <h3 class="text-3xl font-black mb-8 text-red-500">"Power tends to corrupt, and absolute power corrupts absolutely."</h3>
+                        <p class="text-xl font-medium leading-relaxed mb-10 text-gray-300">
+                            Do you agree with this quote? If a normal, good person suddenly received the powers of a god, would they eventually become evil?
+                        </p>
+                        
+                        <div class="bg-black/50 p-6 rounded-lg text-left border border-gray-800">
+                            <p class="font-bold text-green-500 font-tech text-sm mb-2 tracking-widest uppercase">🗣️ Prompt:</p>
+                            <p class="italic text-lg text-gray-400">"I strongly believe that... / It depends on the person because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT V: TRENCH WARFARE                          -->
+            <!-- ============================================== -->
+
+            <!-- PÁGINA 20: ROLEPLAY 1 (PR VS CITIZEN) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Roleplay</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-10 text-white text-center">Damage Control</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto">
+                        <!-- Student A -->
+                        <div class="flex-1 theme-panel p-8 text-center bg-gray-900 border-gray-700">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-gray-300">Student A</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-red-500 font-tech">The Angry Citizen</p>
+                            <p class="text-lg italic font-medium text-gray-400 text-left">Your brand new car was destroyed when a hero threw a bank robber into it. You want justice and someone to pay.</p>
+                        </div>
+                        <!-- Student B -->
+                        <div class="flex-1 theme-panel p-8 text-center bg-blue-900/20 border-blue-900">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-blue-400">Student B</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-blue-500 font-tech">Vought PR Agent</p>
+                            <p class="text-lg italic font-medium text-gray-400 text-left">Your job is to protect the hero's image. Offer money, make them sign an NDA, cover it up.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 21: ROLEPLAY 2 (IDEALIST VS CYNIC) -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Roleplay</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-10 text-white text-center">Ideals vs Reality</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto">
+                        <div class="flex-1 theme-panel p-8 text-center bg-yellow-900/10 border-yellow-700/50">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-yellow-500">Student A</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-yellow-600 font-tech">The Idealist (Starlight)</p>
+                            <p class="text-lg italic font-medium text-gray-400 text-left">"We are here to save people! We shouldn't care about money, polls, or movie deals!"</p>
+                        </div>
+                        <div class="flex-1 theme-panel p-8 text-center bg-red-900/10 border-red-900/50">
+                            <h3 class="text-2xl font-black mb-2 uppercase text-red-600">Student B</h3>
+                            <p class="text-sm tracking-widest mb-6 font-bold uppercase text-red-700 font-tech">The Cynic (Homelander)</p>
+                            <p class="text-lg italic font-medium text-gray-400 text-left">"Grow up. We are gods. They need us more than we need them. It's just business."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 22: THE MORAL COMPASS -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500 text-center">Debate Mechanic</h2>
+                    <h1 class="text-4xl md:text-6xl font-theme font-black uppercase tracking-tighter mb-10 text-white text-center">The Moral Compass</h1>
+                    
+                    <div class="theme-panel p-12 max-w-4xl mx-auto w-full text-center">
+                        <p class="text-2xl font-bold mb-10 text-white">"Should superheroes be treated as civilians with rights, or heavily regulated military weapons?"</p>
+                        
+                        <div class="flex justify-between text-sm font-bold uppercase tracking-widest text-gray-500 mb-4 font-tech">
+                            <span>Civilians</span>
+                            <span>Weapons</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="50" class="w-full accent-red-600 h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer mb-10">
+                        
+                        <p class="text-lg font-medium text-gray-400">Where do you stand? Discuss your position.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 23: HOMEWORK -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500">Post-Class Assignment</h2>
+                    <h1 class="text-5xl md:text-7xl font-theme font-black uppercase tracking-tighter mb-10 text-white">Choose Your Side</h1>
+                    
+                    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                        <div class="theme-panel p-8 text-left border-blue-900 bg-blue-900/10">
+                            <h3 class="text-2xl font-black mb-4 uppercase tracking-widest font-tech text-blue-500">Option A: Vought PR</h3>
+                            <p class="text-base font-medium mb-4 text-gray-300">Write a 150-word Press Release covering up a superhero accident. Use corporate jargon.</p>
+                        </div>
+                        <div class="theme-panel p-8 text-left border-red-900 bg-red-900/10">
+                            <h3 class="text-2xl font-black mb-4 uppercase tracking-widest font-tech text-red-500">Option B: The Boys</h3>
+                            <p class="text-base font-medium mb-4 text-gray-300">Write a 150-word underground manifesto exposing a hero. Use 3rd Conditionals.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA 24: RATING & REBOOT -->
+            <section class="slide p-4 md:p-8">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-theme font-bold tracking-widest mb-2 uppercase text-xs text-green-500">Session Complete</h2>
+                    <h1 class="text-5xl md:text-7xl font-theme font-black uppercase tracking-tighter mb-10 text-white">Connection Terminated</h1>
+                    
+                    <div class="theme-panel p-8 text-center flex flex-col justify-center border border-gray-700 bg-black max-w-2xl mx-auto w-full mb-12">
+                        <p class="mb-6 text-lg font-bold text-gray-400 uppercase tracking-widest font-tech">Rate the brutality of this lesson:</p>
+                        <div class="flex justify-center gap-3 md:gap-6 mb-8">
+                            <!-- Blood drops instead of UFOs -->
+                            <button onclick="rate(1)" class="blood-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🩸</button>
+                            <button onclick="rate(2)" class="blood-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🩸</button>
+                            <button onclick="rate(3)" class="blood-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🩸</button>
+                            <button onclick="rate(4)" class="blood-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🩸</button>
+                            <button onclick="rate(5)" class="blood-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">🩸</button>
+                        </div>
+                        <div id="rat-hub" class="hidden p-3 bg-gray-900 rounded-lg font-bold text-sm text-center uppercase tracking-widest text-red-500 w-max mx-auto font-tech border border-red-900">> RATED <span id="star-c" class="text-white mx-2 font-black text-2xl"></span> DROPS.</div>
+                    </div>
+
+                    <button onclick="window.location.reload();" class="theme-btn px-12 py-5 text-xl">
+                        REBOOT SYSTEM
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- BOTTOM BAR -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-[var(--panel-bg)]/90 backdrop-blur-xl border-t border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-all duration-500">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-black text-xl tracking-widest uppercase text-[var(--accent)] font-theme">WOLFLIX</span>
+            <span class="text-xs uppercase tracking-widest border-l border-[var(--border-color)] pl-2 opacity-70 font-bold">Masterclass</span>
+        </div>
+
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors text-[var(--text-main)] shadow-sm" title="Previous Phase">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="w-32 md:w-40 bg-[var(--bg-bot)] h-2 rounded-full overflow-hidden border border-[var(--border-color)] shadow-inner">
+                <div id="lcd-prog" class="h-full bg-[var(--secondary)] w-0 transition-all duration-300"></div>
+            </div>
+            <button onclick="nextSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors text-[var(--text-main)] shadow-sm" title="Next Phase">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 text-right font-bold tracking-widest uppercase text-sm md:text-lg font-theme text-[var(--text-muted)]">
+            Page <span id="page-num" class="text-[var(--accent)] ml-1 font-black">01</span> <span id="total-pages" class="opacity-50 text-xs">/ 24</span>
+        </div>
+    </footer>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let isHacked = false;
+
+        function updateUI() {
+            document.getElementById('page-num').innerText = (currentSlide + 1).toString().padStart(2, '0');
+            document.getElementById('total-pages').innerText = `/ ${totalSlides}`;
+            
+            const prog = document.getElementById('lcd-prog');
+            if(totalSlides > 1) prog.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+            
+            // Pausa o iframe se sair da página do vídeo
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                const src = iframe.src;
+                iframe.src = src; 
+            });
+
+            const mainArea = document.querySelector('main');
+            if(mainArea) mainArea.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        window.nextSlide = nextSlide;
+        window.prevSlide = prevSlide;
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- 2. Fullscreen ---
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            try {
+                if (!doc.fullscreenElement) {
+                    const promise = req ? req.call(docEl) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                } else {
+                    const promise = exit ? exit.call(doc) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                }
+            } catch (err) { console.warn(err); }
+        }
+
+        // --- 3. Praise System ---
+        function triggerPraise(main, icon) {
+            const popup = document.getElementById('praise-popup');
+            const textContainer = document.getElementById('praise-text');
+            
+            textContainer.innerHTML = `${main} <span class="ml-3">${icon}</span>`;
+            popup.classList.remove('hidden');
+            
+            popup.classList.remove('toast-anim');
+            void popup.offsetWidth; // trigger reflow
+            popup.classList.add('toast-anim');
+            
+            setTimeout(() => {
+                popup.classList.remove('toast-anim');
+                popup.classList.add('hidden');
+            }, 2500);
+        }
+
+        // --- 4. Vocabulary Match Logic ---
+        let selectedWord = null;
+        let matchCount = 0;
+
+        function handleMatchSelect(btn, type) {
+            if(btn.classList.contains('matched')) return;
+
+            if(type === 'word') {
+                // Clear previous word selection
+                document.querySelectorAll('.word-btn').forEach(b => {
+                    if(!b.classList.contains('matched')) b.classList.remove('selected');
+                });
+                btn.classList.add('selected');
+                selectedWord = btn;
+            } else if (type === 'def' && selectedWord) {
+                // Check match
+                if(btn.dataset.match === selectedWord.dataset.match) {
+                    // Success
+                    btn.classList.add('matched');
+                    selectedWord.classList.add('matched');
+                    selectedWord.classList.remove('selected');
+                    selectedWord = null;
+                    matchCount++;
+
+                    // Check if all matched
+                    if(matchCount === 4) {
+                        document.getElementById('lex-success').classList.remove('hidden');
+                        triggerPraise('EXCELLENT ACQUISITION!', '🧠');
+                    }
+                } else {
+                    // Fail (Shake Animation)
+                    btn.classList.add('error-shake', 'border-red-500', 'bg-red-50');
+                    setTimeout(() => {
+                        btn.classList.remove('error-shake', 'border-red-500', 'bg-red-50');
+                    }, 400);
+                }
+            }
+        }
+
+        // --- 5. THE HACK EVENT (Transition to Underground) ---
+        function triggerHackEvent() {
+            if (isHacked) {
+                nextSlide();
+                return;
+            }
+            
+            const btn = document.getElementById('hack-btn');
+            if (btn) btn.disabled = true;
+            
+            const overlay = document.getElementById('hack-layer');
+            overlay.classList.add('hack-active');
+            
+            // Troca o tema visual enquanto a tela está piscando
+            setTimeout(() => {
+                document.body.classList.add('theme-underground');
+                document.getElementById('header-title').innerText = "SECURE CHANNEL - ENCRYPTED";
+                document.getElementById('header-title').classList.add('text-green-500');
+                
+                // Swap logos
+                document.getElementById('header-logo-vought').classList.add('hidden');
+                document.getElementById('header-logo-boys').classList.remove('hidden');
+                
+                isHacked = true;
+            }, 1500);
+
+            // Avança slide automaticamente
+            setTimeout(() => {
+                nextSlide(); 
+                overlay.classList.remove('hack-active');
+            }, 3500);
+        }
+
+        // --- 6. Clickable Script & Modal ---
+        function showDef(word, def, phonetic) {
+            document.getElementById('dict-word').innerText = word;
+            document.getElementById('dict-def').innerText = def;
+            document.getElementById('dict-phonetic').innerText = phonetic || '';
+            document.getElementById('dict-modal').style.display = 'flex';
+        }
+
+        function closeDict() {
+            document.getElementById('dict-modal').style.display = 'none';
+        }
+
+        // --- 7. Rating (Blood Drops) ---
+        function rate(n) {
+            const drops = document.querySelectorAll('.blood-rating');
+            drops.forEach((d, i) => {
+                d.classList.toggle('grayscale', i >= n);
+                d.classList.toggle('opacity-30', i >= n);
+                if(i < n) d.style.filter = "drop-shadow(0 0 15px rgba(220,38,38,0.8))";
+                else d.style.filter = "none";
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            document.getElementById('star-c').innerText = n;
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
